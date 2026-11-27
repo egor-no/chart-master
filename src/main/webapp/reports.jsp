@@ -8,6 +8,9 @@
             $('#longest-songs').on('click', function () {
                 top.location.href = "/reports?report=longestSongs";
             });
+            $('#longest-artists').on('click', function () {
+                top.location.href = "/reports?report=longestArtists";
+            });
             $('#no1-songs').on('click', function () {
                 top.location.href = "/reports?report=no1Songs";
             });
@@ -71,6 +74,14 @@
             <div class="report-card" id="effective-artists">
                 <h2>Effective artists</h2>
                 <p>Самые эффективные артисты по количеству хитов. В первую очередь учитываются чарттопперы, потом топ10 хиты и потом общее количество хитов.</p>
+            </div>
+            <div class="report-card" >
+                <h2></h2>
+                <p></p>
+            </div>
+            <div class="report-card" id="longest-artists">
+                <h2>Longest artist streaks</h2>
+                <p>Артисты, которые находились в чарте рекордное количество недель без перерывов, независимо от количества их песен.</p>
             </div>
             <div class="report-card" id="longest-songs">
                 <h2>Longest on chart</h2>

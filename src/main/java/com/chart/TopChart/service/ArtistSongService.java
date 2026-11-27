@@ -6,7 +6,14 @@ import com.chart.TopChart.data.model.Song;
 import org.hibernate.Query;
 import org.hibernate.Session;
 import util.HibernateUtil;
+import com.chart.TopChart.data.dao.ChartDAOImpl;
+import com.chart.TopChart.data.dto.ArtistStreakRow;
 
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Iterator;
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -168,4 +175,99 @@ public class ArtistSongService {
         if (stats.size() > 50) stats.subList(50, stats.size()).clear();
         return stats;
     }
+
+    public static List<ArtistStreakRow> getLongestArtistStreaks(int chartInfoId) {
+        return buildLongestArtistStreaks(ChartDAOImpl.getArtistStreakRows(chartInfoId));
+    }
+
+    static List<ArtistStreakRow> buildLongestArtistStreaks(List<Object[]> rows) {
+        List<ArtistStreakRow> result = new ArrayList<>();
+        Map<String, ArtistStreakRow> active = new HashMap<>();
+
+        Long currentChartId = null;
+        LocalDate currentDate = null;
+
+        Set<String> chartArtists = new LinkedHashSet<>();
+
+        for (Object[] row : rows) {
+            Long chartId = (Long) row[0];
+            String date = (String) row[1];
+            String artistsRow = (String) row[2];
+
+            if (!chartId.equals(currentChartId)) {
+
+                if (currentChartId != null) {
+                    processArtistStreaks(currentDate, chartArtists, active, result);
+                }
+
+                currentChartId = chartId;
+                currentDate = LocalDate.parse(date);
+                chartArtists.clear();
+            }
+
+            if (artistsRow == null) continue;
+
+            for (String part : artistsRow.split("\\s*,\\s*")) {
+                String artist = part.trim();
+
+                if (!artist.isEmpty()) {
+                    chartArtists.add(artist);
+                }
+            }
+        }
+
+        // Обрабатываем последний выпуск
+        if (currentChartId != null) {
+            processArtistStreaks(currentDate, chartArtists, active, result);
+        }
+
+        // Серии, продолжающиеся в последнем чарте
+        for (ArtistStreakRow streak : active.values()) {
+            streak.setActive(true);
+            result.add(streak);
+        }
+
+        // Сначала календарные недели, затем количество чартов
+        result.sort(
+                Comparator.comparingLong(ArtistStreakRow::getWeeks)
+                        .reversed()
+                        .thenComparing(
+                                Comparator.comparingInt(
+                                        ArtistStreakRow::getCharts)
+                                        .reversed())
+                        .thenComparing(ArtistStreakRow::getArtist)
+                        .thenComparing(ArtistStreakRow::getStartDate)
+        );
+
+        if (result.size() > 50) {
+            result.subList(50, result.size()).clear();
+        }
+
+        return result;
+    }
+
+    private static void processArtistStreaks(LocalDate date, Set<String> chartArtists, Map<String, ArtistStreakRow> active, List<ArtistStreakRow> result) {
+        Iterator<Map.Entry<String, ArtistStreakRow>> iterator = active.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            Map.Entry<String, ArtistStreakRow> entry = iterator.next();
+
+            if (!chartArtists.contains(entry.getKey())) {
+                result.add(entry.getValue());
+                iterator.remove();
+            }
+        }
+
+        for (String artist : chartArtists) {
+            ArtistStreakRow streak = active.get(artist);
+
+            if (streak == null) {
+                active.put(artist, new ArtistStreakRow(artist, date));
+            } else {
+                streak.extend(date);
+            }
+        }
+    }
+
+
 }

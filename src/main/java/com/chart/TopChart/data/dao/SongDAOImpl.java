@@ -149,7 +149,7 @@ public class SongDAOImpl {
                         "GROUP BY s.id, s.peak, s.weeks, s.artists, s.name " +
                         "ORDER BY sumpos DESC");
         query.setInteger("ci", chartInfoId);
-        query.setMaxResults(50);
+        query.setMaxResults(100);
 
         List list = query.list();
         session.getTransaction().commit();

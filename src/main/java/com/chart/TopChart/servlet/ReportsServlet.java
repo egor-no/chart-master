@@ -50,16 +50,17 @@ public class ReportsServlet extends HttpServlet  {
             request.setAttribute("songs", SongDAOImpl.getLongestSongs(chartInfoId, positionLimit));
             request.setAttribute("currentlyChartingSongs", ReportService.getCurrentlyChartingMap(chartInfoId));
             request.getRequestDispatcher("reports/longest-songs.jsp").forward(request, response);
+            return;
         } else if (report.equalsIgnoreCase("no1Songs")) {
             request.setAttribute("songs", SongDAOImpl.getLongestNo1Songs(chartInfoId));
             request.setAttribute("currentNo1SongId", ReportService.getCurrentNo1SongId(chartInfoId));
             request.getRequestDispatcher("reports/no1-songs.jsp").forward(request, response);
-
+            return;
         } else if (report.equalsIgnoreCase("topSongs")) {
             request.setAttribute("songs", SongDAOImpl.getBiggestScoreSongs(chartInfoId));
             request.setAttribute("currentlyChartingSongs", ReportService.getCurrentlyChartingMap(chartInfoId));
             request.getRequestDispatcher("reports/top-songs.jsp").forward(request, response);
-
+            return;
         } else if (report.equalsIgnoreCase("topSongsDate")) {
             String sDate1 = request.getParameter("date1");
             String sDate2 = request.getParameter("date2");
@@ -75,7 +76,7 @@ public class ReportsServlet extends HttpServlet  {
             }
             request.setAttribute("currentlyChartingSongs", ReportService.getCurrentlyChartingMap(chartInfoId));
             request.getRequestDispatcher("reports/top-songs-date.jsp").forward(request, response);
-
+            return;
         } else if(report.equalsIgnoreCase("effectiveArtists")) {
             String sort = request.getParameter("sort");
             if (sort == null || sort.isEmpty()) {
@@ -85,10 +86,11 @@ public class ReportsServlet extends HttpServlet  {
             request.setAttribute("sort", sort);
             request.setAttribute("artists", ArtistSongService.getTopArtistsBySongs(chartInfoId, sort));
             request.getRequestDispatcher("reports/effective-artists.jsp").forward(request, response);
+            return;
         } else if(report.equalsIgnoreCase("topArtists")) {
             request.setAttribute("artists", ArtistSongService.getTopArtists(chartInfoId));
             request.getRequestDispatcher("reports/top-artists.jsp").forward(request, response);
-
+            return;
         } else if (report.equalsIgnoreCase("topArtistsDate")) {
             String sDate1 = request.getParameter("date1");
             String sDate2 = request.getParameter("date2");
@@ -103,16 +105,16 @@ public class ReportsServlet extends HttpServlet  {
                 request.setAttribute("artists", ArtistSongService.getTopArtistsByDate(chartInfoId, sDate1, sDate2));
             }
             request.getRequestDispatcher("reports/top-artists-date.jsp").forward(request, response);
-
+            return;
         } else if (report.equalsIgnoreCase("no1Debuts")) {
             request.setAttribute("positions", PositionDAOImpl.getNumberOneDebuts(chartInfoId));
             request.getRequestDispatcher("reports/no1-debuts.jsp").forward(request, response);
-
+            return;
         } else if (report.equalsIgnoreCase("longestStallers")) {
             request.setAttribute("rows", ReportService.getLongestWaysToTop10(chartInfoId));
             request.setAttribute("currentlyChartingSongs", ReportService.getCurrentlyChartingMap(chartInfoId));
             request.getRequestDispatcher("reports/longest-stallers.jsp").forward(request, response);
-
+            return;
         } else if (report.equalsIgnoreCase("longestSemihits")) {
             String missed = request.getParameter("missed");
             if (!"top10".equalsIgnoreCase(missed) && !"top20".equalsIgnoreCase(missed)) {
@@ -123,13 +125,19 @@ public class ReportsServlet extends HttpServlet  {
             request.setAttribute("rows", ReportService.getLongestSemihits(chartInfoId, peakLimit));
             request.setAttribute("currentlyChartingSongs", ReportService.getCurrentlyChartingMap(chartInfoId));
             request.getRequestDispatcher("reports/longest-semihits.jsp").forward(request, response);
+            return;
         } else if (report.equalsIgnoreCase("biggestLeaps")) {
             request.setAttribute("rows", PositionDAOImpl.getBiggestJumpsUp(chartInfoId));
             request.getRequestDispatcher("reports/biggest-leaps.jsp").forward(request, response);
-
+            return;
         } else if (report.equalsIgnoreCase("biggestFalls")) {
             request.setAttribute("rows", PositionDAOImpl.getBiggestDrops(chartInfoId));
             request.getRequestDispatcher("reports/biggest-falls.jsp").forward(request, response);
+            return;
+        } else if (report.equalsIgnoreCase("longestArtists")) {
+            request.setAttribute("artists", ArtistSongService.getLongestArtistStreaks(chartInfoId));
+            request.getRequestDispatcher("reports/longest-artists.jsp").forward(request, response);
+            return;
         }
     }
 }

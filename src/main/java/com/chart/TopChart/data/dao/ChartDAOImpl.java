@@ -277,6 +277,35 @@ public class ChartDAOImpl {
         return result;
     }
 
+    @SuppressWarnings("unchecked")
+    public static List<Object[]> getArtistStreakRows(int chartInfoId) {
+        Session session = HibernateUtil.getSessionFactory().openSession();
+        Transaction tx = session.beginTransaction();
+
+        try {
+            Query query = session.createQuery(
+                    "SELECT DISTINCT c.id, c.date, s.artists " +
+                            "FROM Chart c " +
+                            "LEFT JOIN c.positions p " +
+                            "LEFT JOIN p.pk.song s " +
+                            "WHERE c.info.id = :ci " +
+                            "ORDER BY c.date ASC, c.id ASC"
+            );
+
+            query.setInteger("ci", chartInfoId);
+
+            List<Object[]> rows = query.list();
+            tx.commit();
+            return rows;
+
+        } catch (RuntimeException e) {
+            tx.rollback();
+            throw e;
+        } finally {
+            session.close();
+        }
+    }
+
     public static void update(Chart result) {
         Session session = HibernateUtil.getSessionFactory().openSession();
         session.beginTransaction();
